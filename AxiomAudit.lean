@@ -1,0 +1,240 @@
+import MemoryProofs
+import Lean.Util.CollectAxioms
+
+/-
+Inspect all public theorems in the companion as a single dependency closure.
+The individual prints below make the main mathematical statements easy to audit.
+-/
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let names := env.constants.toList.filterMap fun (name, info) =>
+    if (`MemoryProofs).isPrefixOf name && (info matches .thmInfo _) then some name else none
+  for moduleName in env.header.moduleNames do
+    if moduleName.getPrefix == `MemoryProofs then logInfo m!"LOADED {moduleName}"
+  if names.isEmpty then throwError "No companion theorems were loaded"
+  let (_, closure) := ((names.forM Lean.CollectAxioms.collect).run env).run {}
+  let allowed := #[`propext, `Classical.choice, `Quot.sound]
+  for a in closure.axioms do
+    unless allowed.contains a do throwError "Unexpected transitive axiom {a}"
+  logInfo m!"AUDITED {names.length} public theorem declarations in MemoryProofs; axioms {closure.axioms}."
+
+#print axioms MemoryProofs.BinarySection.minimum_corrects
+#print axioms MemoryProofs.BinarySection.safe_of_kernel_dist
+#print axioms MemoryProofs.CSSFrame.corrects_of_stabilizer_section
+#print axioms MemoryProofs.CSSFrame.site_safe_commutes
+#print axioms MemoryProofs.SafeSwap.total_safe_commutes
+#print axioms MemoryProofs.PhysicalCNOT.native_double_energy
+#print axioms MemoryProofs.PhysicalCNOT.native_commutes
+#print axioms MemoryProofs.PhysicalCNOT.native_imaginary_time
+#print axioms MemoryProofs.SingleZ.energy_witness
+#print axioms MemoryProofs.SingleZ.energy_not_invariant
+#print axioms MemoryProofs.Thermal.double_cs
+#print axioms MemoryProofs.Thermal.collar_all_times
+#print axioms MemoryProofs.Gibbs.exact_collar
+#print axioms MemoryProofs.Barrier.compressed_barrier
+#print axioms MemoryProofs.Sylvester.separated
+#print axioms MemoryProofs.Sylvester.shell_decay
+#print axioms MemoryProofs.InnerCode.greedy_linear
+#print axioms MemoryProofs.InnerCode.round4_record
+#print axioms MemoryProofs.Characters.completed_energy
+#print axioms MemoryProofs.Characters.raw_sum
+#print axioms MemoryProofs.Cover.transfer_pairing
+#print axioms MemoryProofs.Cover.odd_transfer
+
+#print axioms MemoryProofs.NumberCore.ccr
+#print axioms MemoryProofs.FreeOscillator.oscillator_wick
+#print axioms MemoryProofs.NumberCutoff.normalized_cutoff
+#print axioms MemoryProofs.NumberCutoff.fock_similarity
+#print axioms MemoryProofs.NumberCutoff.physical_number_limit
+#print axioms MemoryProofs.Modes.cell_covariance
+#print axioms MemoryProofs.Modes.rectangular_words
+#print axioms MemoryProofs.GridBath.forward_reservoir_word
+#print axioms MemoryProofs.GridBath.reservoir_word
+#print axioms MemoryProofs.CutoffLimit.rect_bound
+#print axioms MemoryProofs.CutoffLimit.partition_ratio
+#print axioms MemoryProofs.CutoffLimit.positive_form_limit
+#print axioms MemoryProofs.WickLists.eval_pinned
+#print axioms MemoryProofs.PinnedWick.label_sum
+#print axioms MemoryProofs.PinnedWick.pinned_sum
+#print axioms MemoryProofs.PinnedWick.eighth_moment
+#print axioms MemoryProofs.GaussianMoments.gaussian_tilt
+#print axioms MemoryProofs.FieldBounds.form_factor
+#print axioms MemoryProofs.GaussianUV.fixed_hardware
+#print axioms MemoryProofs.GaussianUV.calibrated_hardware
+#print axioms MemoryProofs.Dyson.duhamel
+#print axioms MemoryProofs.SpinWords.local_norm
+#print axioms MemoryProofs.SpinWords.short_history
+#print axioms MemoryProofs.TraceEstimates.partition_lower
+#print axioms MemoryProofs.TraceEstimates.work_identity
+#print axioms MemoryProofs.PhysicalMoments.contour_orders
+#print axioms MemoryProofs.PhysicalMoments.clean_matrix
+#print axioms MemoryProofs.PhysicalMoments.pulse_matrix
+#print axioms MemoryProofs.PhysicalMoments.pinned_gibbs
+#print axioms MemoryProofs.PhysicalMoments.joint_collar
+#print axioms MemoryProofs.TensorReservoir.physical_normalization
+#print axioms MemoryProofs.TensorReservoir.forward_continuum
+#print axioms MemoryProofs.TensorReservoir.continuum
+#print axioms MemoryProofs.OperationalLimit.diamond_converges
+#print axioms MemoryProofs.ChannelExhaustion.protocol
+#print axioms MemoryProofs.OrderedVolume.contour_volume
+#print axioms MemoryProofs.OrderedVolume.spin_trace
+#print axioms MemoryProofs.ResolventLimit.hermitian_resolvent
+#print axioms MemoryProofs.ResolventLimit.from_graph_core
+
+#print axioms MemoryProofs.LabelledDyson.interaction_sum
+#print axioms MemoryProofs.BranchExpansion.Expansion.trace_orders
+#print axioms MemoryProofs.DrivenContour.Chip.petz_work
+#print axioms MemoryProofs.ContourIntegrals.work_word
+#print axioms MemoryProofs.TensorDynamics.pulse_cnot
+#print axioms MemoryProofs.NativeDrive.native_endpoint
+#print axioms MemoryProofs.NativeDrive.local_path
+#print axioms MemoryProofs.DecodedSafety.safe_word
+#print axioms MemoryProofs.DecodedSafety.endpoint_safe
+#print axioms MemoryProofs.ProtocolMoments.clean
+#print axioms MemoryProofs.ProtocolMoments.pulse
+#print axioms MemoryProofs.ProtocolMoments.high_support
+#print axioms MemoryProofs.ProtocolMoments.pinned
+#print axioms MemoryProofs.PurifiedCollar.pin_after
+#print axioms MemoryProofs.AnalyticProtocol.pinned_orbit
+#print axioms MemoryProofs.AnalyticProtocol.local_rate
+#print axioms MemoryProofs.CarrierSwap.ideal_channel
+#print axioms MemoryProofs.ReducedChannel.two_displacement
+#print axioms MemoryProofs.SwapTransport.Path.move
+#print axioms MemoryProofs.SwapTransport.driven_orbit
+#print axioms MemoryProofs.DecodedProtocol.telescope
+#print axioms MemoryProofs.ProtocolSwapBound.protocol
+#print axioms MemoryProofs.ChannelHistories.protocol_entries
+#print axioms MemoryProofs.ReducedLimits.exhaustion
+#print axioms MemoryProofs.ReservoirDomain.selfAdjoint_of_onto
+#print axioms MemoryProofs.ReservoirDomain.injective_of_onto
+#print axioms MemoryProofs.OccupationSpace.adj_at
+#print axioms MemoryProofs.FockHamiltonian.Ladders.action
+#print axioms MemoryProofs.FiniteModes.physical_action
+#print axioms MemoryProofs.FiniteModes.selfAdjoint
+#print axioms MemoryProofs.FiniteModes.domain
+#print axioms MemoryProofs.FiniteModes.creation_vacuum
+#print axioms MemoryProofs.OccupationLimit.box_equation
+#print axioms MemoryProofs.OccupationLimit.finite_mode_resolvent
+#print axioms MemoryProofs.BoxOscillator.rotated
+#print axioms MemoryProofs.BoxOscillator.product_entry
+#print axioms MemoryProofs.BoxOscillator.trace_word
+#print axioms MemoryProofs.ModeTensor.weighted
+#print axioms MemoryProofs.ModeTensor.assignments
+#print axioms MemoryProofs.BathMatrices.raw_words
+#print axioms MemoryProofs.BathMatrices.mesh_rotation
+#print axioms MemoryProofs.PhysicalBank.rotate
+#print axioms MemoryProofs.PhysicalBank.raw
+#print axioms MemoryProofs.PhysicalBank.normalized
+#print axioms MemoryProofs.PhysicalBank.forward_bound
+#print axioms MemoryProofs.PhysicalBank.reverse_bound
+#print axioms MemoryProofs.SpinPartition.lower
+#print axioms MemoryProofs.ForwardSamples.spin_word
+#print axioms MemoryProofs.ForwardGibbs.history
+#print axioms MemoryProofs.ForwardGibbs.partition_upper
+#print axioms MemoryProofs.OrderedIntegrals.limit
+#print axioms MemoryProofs.GibbsQuadrature.scalar_integral
+#print axioms MemoryProofs.GibbsQuadrature.integral_limits
+#print axioms MemoryProofs.GibbsExhaustion.physical_limits
+#print axioms MemoryProofs.GibbsExhaustion.continuum_bounds
+#print axioms MemoryProofs.DisorderedPartition.ground_lower
+#print axioms MemoryProofs.DisorderedPartition.bounds
+#print axioms MemoryProofs.GibbsRemainder.continuum
+#print axioms MemoryProofs.ReverseSpin.segment_bound
+#print axioms MemoryProofs.ReverseSpin.dressed_bound
+#print axioms MemoryProofs.ReverseLocality.checks
+#print axioms MemoryProofs.CodeWeights.weighted_trace
+#print axioms MemoryProofs.CodeWeights.purity
+#print axioms MemoryProofs.CodeWeights.mixed
+#print axioms MemoryProofs.ReverseWords.sample_eq
+#print axioms MemoryProofs.ReverseWords.sample_bound
+#print axioms MemoryProofs.ReverseGibbs.scalar_integral
+#print axioms MemoryProofs.ReverseGibbs.order
+#print axioms MemoryProofs.ReverseGibbs.upper
+#print axioms MemoryProofs.ReverseQuadrature.integral_limits
+#print axioms MemoryProofs.ReverseExhaustion.physical_limits
+#print axioms MemoryProofs.ReverseExhaustion.continuum_upper
+#print axioms MemoryProofs.CleanPetz.factorization
+#print axioms MemoryProofs.CleanPetz.prepared_trace
+#print axioms MemoryProofs.CleanPetz.complex_trace
+#print axioms MemoryProofs.CleanPetz.correction_ratio
+#print axioms MemoryProofs.CleanPetz.correction_limit
+#print axioms MemoryProofs.CleanPetz.finite_lower
+#print axioms MemoryProofs.CleanPetz.finite_upper
+#print axioms MemoryProofs.CleanPetz.physical_limits
+#print axioms MemoryProofs.CleanPetz.continuum_lower
+#print axioms MemoryProofs.CleanPetz.continuum_upper
+#print axioms MemoryProofs.CleanHardware.certify
+#print axioms MemoryProofs.CleanRegister.any_density
+#print axioms MemoryProofs.CleanRegister.mixed_register
+#print axioms MemoryProofs.OccupationMajorant.geometric_prefix
+#print axioms MemoryProofs.OccupationMajorant.finite_bound
+#print axioms MemoryProofs.OccupationMajorant.finite_empty
+#print axioms MemoryProofs.OccupationLoss.difference
+#print axioms MemoryProofs.OccupationLoss.vanishes
+#print axioms MemoryProofs.OccupationAssignments.summed_bound
+#print axioms MemoryProofs.OccupationAssignments.summed_error
+#print axioms MemoryProofs.JointCells.forward
+#print axioms MemoryProofs.JointCells.reverse
+#print axioms MemoryProofs.JointWords.physical
+#print axioms MemoryProofs.JointBank.physical
+#print axioms MemoryProofs.JointBank.normalized_bound
+#print axioms MemoryProofs.NormalizedSeries.converge
+#print axioms MemoryProofs.JointGibbs.partition
+#print axioms MemoryProofs.JointGibbs.clean_trace
+#print axioms MemoryProofs.JointPetz.microscopic
+#print axioms MemoryProofs.JointPetz.hardware
+#print axioms MemoryProofs.JointPetz.any_density
+#print axioms MemoryProofs.JointPetz.mixed_register
+#print axioms MemoryProofs.JointPetz.cofinal
+#print axioms MemoryProofs.JointPetz.continuum_upper
+#print axioms MemoryProofs.JointContour.ordered
+#print axioms MemoryProofs.JointContour.forward
+#print axioms MemoryProofs.JointContour.reverse
+#print axioms MemoryProofs.JointChannel.normalized
+#print axioms MemoryProofs.JointChannel.gibbs
+#print axioms MemoryProofs.FreeCutoffRatio.product_formula
+#print axioms MemoryProofs.FreeCutoffRatio.diagonal_fails
+#print axioms MemoryProofs.FreeCutoffRate.criterion
+#print axioms MemoryProofs.EntireWeights.branch
+#print axioms MemoryProofs.BranchLimit.branch
+#print axioms MemoryProofs.BathFrames.framed_dyson
+#print axioms MemoryProofs.RealProgram.tracks
+#print axioms MemoryProofs.ThermalProtocols.clean
+#print axioms MemoryProofs.ThermalProtocols.dressed_numerator
+#print axioms MemoryProofs.ThermalProtocols.equilibrium
+#print axioms MemoryProofs.ReservoirChannels.clean_diamond
+#print axioms MemoryProofs.ReservoirChannels.interacting_diamond
+#print axioms MemoryProofs.ThermalRepresentation.gram_limit
+#print axioms MemoryProofs.ThermalUnitary.group
+#print axioms MemoryProofs.DoubledSpectrum.covariance
+#print axioms MemoryProofs.DoubledSpectrum.kms_reflection
+#print axioms MemoryProofs.DoubledSpectrum.detailed_balance
+#print axioms MemoryProofs.GaussianVectors.gram_pure
+#print axioms MemoryProofs.ContinuumDynamics.realization
+#print axioms MemoryProofs.ContinuumDynamics.polynomial_total
+#print axioms MemoryProofs.StrongThermalGroup.strong
+#print axioms MemoryProofs.UnitaryGenerator.Group.ranges
+#print axioms MemoryProofs.UnitaryGenerator.Group.selfAdjoint
+#print axioms MemoryProofs.UnitaryGenerator.Group.schrodinger
+#print axioms MemoryProofs.GibbsVectorBounds.uniform
+#print axioms MemoryProofs.ThermalFunctional.pairing
+#print axioms MemoryProofs.ThermalFunctional.normalized
+#print axioms MemoryProofs.SpinRepresentation.on_ket
+#print axioms MemoryProofs.ObservableProtocols.storage_pulse
+#print axioms MemoryProofs.ObservableProtocols.generator
+#print axioms MemoryProofs.WickCommutator.adjacent
+#print axioms MemoryProofs.GaussianFields.symmetric
+#print axioms MemoryProofs.GaussianFields.ccr
+#print axioms MemoryProofs.ThermalCCR.one_particle
+#print axioms MemoryProofs.ThermalCCR.wick_gram
+#print axioms MemoryProofs.ThermalCCR.word_image
+#print axioms MemoryProofs.SpectralDyson.equals_history
+#print axioms MemoryProofs.SpectralDyson.on_polynomial
+#print axioms MemoryProofs.SpectralDyson.selfAdjoint
+#print axioms MemoryProofs.SpectralDyson.evolution_equation
+#print axioms MemoryProofs.GaussianBath.moment
+#print axioms MemoryProofs.DecodedThermalLimit.inherited
+#print axioms MemoryProofs.InfiniteProtocol.clean_channel
+#print axioms MemoryProofs.InfiniteProtocol.gibbs_channel
+#print axioms MemoryProofs.InfiniteProtocol.hardware
