@@ -110,7 +110,7 @@ theorem inner_exists (F : Type*) [Fintype F] (ℓ : ℕ) (size : Fintype.card F=
 
 /-- The rounded lengths and the actual evaluation points of the outer RS code
 give the strict 1/80 endpoint on the constructed inner code. -/
-theorem round4_record (F : Type*) [Field F] [Fintype F] [DecidableEq F] (ℓ : ℕ)
+theorem protected_record (F : Type*) [Field F] [Fintype F] [DecidableEq F] (ℓ : ℕ)
     (size : Fintype.card F=2^ℓ) :
     ∃ inner : F → Fin (4*ℓ) → Bool, ∀ p q : Polynomial F,
       p.natDegree < (2^ℓ-1)/2 → q.natDegree < (2^ℓ-1)/2 →

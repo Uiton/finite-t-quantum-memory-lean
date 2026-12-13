@@ -7,7 +7,7 @@ open scoped BigOperators
 
 /- A degree-m cell cover has a fiber over each cell. The front/back incidence
 lifts may permute sheets differently for each summand of the ordered diagonal.
-Stalks and coefficient products are pulled back, as required in Round 9. -/
+Stalks and coefficient products are pulled back, as required in Section S6. -/
 variable {C A B : Type*} {F : Type*} [Field F] [Fintype C]
 variable {P : C → Type*} [∀ c, AddCommMonoid (P c)]
 variable {D : C → Type*} {V : A → Type*} {W : B → Type*}
